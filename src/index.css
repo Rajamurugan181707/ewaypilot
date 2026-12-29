@@ -1,0 +1,235 @@
+@import "tailwindcss";
+
+:root {
+  --ink-obsidian: #000000;
+  --ink-stage: #060606;
+  --paper: #f6f6f6;
+  --paper-inner: #ffffff;
+  --blush: #fbd5e5;
+  --blush-cta: #f2c9de;
+  --blush-cta-hover: #fae0ed;
+  --plum: #4a1f33;
+  --plum-muted: #7c4760;
+  --taupe-border: #837052;
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: #000000;
+  color: #ffffff;
+  font-family: var(--font-sans);
+  scroll-behavior: auto; /* Lenis owns smooth scroll */
+}
+
+body {
+  margin: 0;
+  overflow-x: hidden;
+  background-color: #000000;
+}
+
+/* Custom scrollbar matching obsidian & blush aesthetic */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #050505;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(251, 213, 229, 0.32);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(251, 213, 229, 0.65);
+}
+
+.font-editorial {
+  font-family: var(--font-serif);
+  font-weight: 300;
+  text-transform: uppercase;
+  letter-spacing: -0.015em;
+  line-height: 0.88;
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Grail-style progressive top scrim */
+.hero-top-scrim {
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.45) 55%, rgba(0, 0, 0, 0) 100%);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+/* Grail-style CTA pill */
+.grail-cta {
+  background-color: var(--blush-cta);
+  color: #1f0e17;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1.35;
+  padding: 12px 22px;
+  transition: transform 0.38s var(--ease-editorial), background-color 0.25s ease, box-shadow 0.35s ease;
+  cursor: pointer;
+}
+.grail-cta:hover {
+  background-color: var(--blush-cta-hover);
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 8px 24px rgba(242, 201, 222, 0.32);
+}
+
+/* Chapter colontitles */
+.colontitle {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.31;
+  letter-spacing: 0.01em;
+}
+
+/* Hairline dividers */
+.hairline-dark {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.16);
+}
+.hairline-light {
+  height: 1px;
+  background: rgba(0, 0, 0, 0.12);
+}
+.hairline-plum {
+  height: 1px;
+  background: rgba(74, 31, 51, 0.28);
+}
+
+/* Hero staggered headline reveal */
+@keyframes riseIn {
+  from {
+    opacity: 0;
+    transform: translateY(0.55em);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.stagger-rise {
+  animation: riseIn 0.9s var(--ease-editorial) both;
+}
+
+/* 3D orbiting freight card animation */
+@keyframes floatCardA {
+  0%, 100% { transform: perspective(1200px) rotateY(-16deg) rotateX(6deg) translateY(0px); }
+  50% { transform: perspective(1200px) rotateY(-10deg) rotateX(3deg) translateY(-14px); }
+}
+@keyframes floatCardB {
+  0%, 100% { transform: perspective(1200px) rotateY(0deg) rotateX(4deg) translateY(0px) scale(1.02); }
+  50% { transform: perspective(1200px) rotateY(4deg) rotateX(1deg) translateY(-18px) scale(1.03); }
+}
+@keyframes floatCardC {
+  0%, 100% { transform: perspective(1200px) rotateY(16deg) rotateX(6deg) translateY(0px); }
+  50% { transform: perspective(1200px) rotateY(11deg) rotateX(2deg) translateY(-12px); }
+}
+
+.orbit-card-a { animation: floatCardA 7.5s ease-in-out infinite; }
+.orbit-card-b { animation: floatCardB 6.8s ease-in-out infinite; }
+.orbit-card-c { animation: floatCardC 8.2s ease-in-out infinite; }
+
+/* Preloader 3D flip card */
+@keyframes cardFlip {
+  0% { transform: perspective(900px) rotateY(0deg); }
+  50% { transform: perspective(900px) rotateY(180deg); }
+  100% { transform: perspective(900px) rotateY(360deg); }
+}
+.preloader-flip {
+  animation: cardFlip 2.4s var(--ease-editorial) infinite;
+  transform-style: preserve-3d;
+}
+
+/* Chapter 02 Ink-Bleed radial mask */
+.ink-bleed-surface {
+  background: radial-gradient(circle at 50% 45%, #fde2ee 0%, #f9cce2 38%, #e2a4c7 85%);
+}
+
+/* Chapter 03 & 07 Tilting paper card */
+.editorial-paper-card {
+  background-color: var(--paper);
+  color: #000000;
+  border-radius: 24px;
+  will-change: transform;
+  transform-origin: center top;
+  transition: transform 0.12s linear;
+}
+
+/* Rotating corridor wheel */
+@keyframes slowWheel {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.corridor-wheel-spin {
+  animation: slowWheel 48s linear infinite;
+}
+
+/* Adaptive floating bottom pill */
+.wait-pill {
+  border-radius: 84px;
+  padding: 6px 6px 6px 16px;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  transition:
+    transform 0.75s var(--ease-editorial),
+    background-color 0.4s ease,
+    border-color 0.4s ease,
+    color 0.4s ease,
+    opacity 0.4s ease;
+}
+
+/* Scroll-triggered editorial reveal */
+.reveal-up {
+  opacity: 0;
+  transform: translateY(32px);
+  transition: opacity 0.9s var(--ease-editorial), transform 0.9s var(--ease-editorial);
+}
+.reveal-up.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Hairline center-origin draw */
+.hairline-draw {
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 1.1s var(--ease-editorial);
+}
+.hairline-draw.is-visible {
+  transform: scaleX(1);
+}
+
+/* Oversized editorial email input */
+.editorial-input {
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px solid rgba(255, 255, 255, 0.5);
+  color: #ffffff;
+  font-family: var(--font-serif);
+  font-weight: 300;
+  text-transform: uppercase;
+  letter-spacing: -0.015em;
+  outline: none;
+  transition: border-color 0.3s ease;
+}
+.editorial-input::placeholder {
+  color: rgba(255, 255, 255, 0.38);
+}
+.editorial-input:focus {
+  border-bottom-color: var(--blush);
+}
