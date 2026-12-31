@@ -112,7 +112,7 @@ async function runLiveTests() {
   const auditLogin = await fetch(`${BASE_URL}/api/auth/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email: 'audit@ewaypilot.in', password: 'Audit@2026' }),
+    body: JSON.stringify({ email: 'audit@ewaypilot.in', password: process.env.DEMO_AUDITOR_PASSWORD }),
   });
   const auditJson = await auditLogin.json();
   const auditorWrite = await fetch(`${BASE_URL}/api/eway-bills/ewb_01/part-b`, {
@@ -123,7 +123,19 @@ async function runLiveTests() {
   assertCheck('RBAC AUDITOR write blocked (403 Forbidden)', auditorWrite.status === 403, `HTTP ${auditorWrite.status}`);
 
   // 2e. SQL Injection attempt blocked by Zod runtime validation (HTTP 400)
-  const dispSession = await (await fetch(`${BASE_URL}/api/auth/session`, { method: 'POST' })).json();
+  const anon = await (await fetch(`${BASE_URL}/api/auth/session`, { method: 'POST' })).json();
+  const anonWrite = await fetch(`${BASE_URL}/api/eway-bills/ewb_01/part-b`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-EWP-Session': anon.sessionToken },
+    body: '{}',
+  });
+  assertCheck('Anonymous session is read-only', anonWrite.status === 403, `HTTP ${anonWrite.status}`);
+
+  const dispSession = await (await fetch(`${BASE_URL}/api/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: 'ops@ewaypilot.in', password: process.env.DEMO_DISPATCHER_PASSWORD }),
+  })).json();
   const sqliRes = await fetch(`${BASE_URL}/api/eway-bills/ewb_01/part-b`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-EWP-Session': dispSession.sessionToken },

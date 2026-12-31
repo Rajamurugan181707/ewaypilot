@@ -120,7 +120,7 @@ export function requireDispatcherSession(req, res, next) {
   }
   if (String(session.role).toUpperCase() === 'AUDITOR') {
     return res.status(403).json({
-      error: 'RBAC Policy: AUDITOR role is read-only. Switch to DISPATCHER or ADMIN to mutate records.',
+      error: 'Read-only session. Sign in as a dispatcher or admin to change records.',
     });
   }
   req.dispatcherSession = session;

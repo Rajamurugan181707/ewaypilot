@@ -202,22 +202,21 @@ export function seedDatabaseIfEmpty() {
     insertRule.run('rule_2h', 2, 'Emergency GST Desk', 'Escalate to regional GST compliance lead & hold checkpost', 1);
   }
 
-  // Always ensure RBAC demo users exist (scrypt salted hashes)
-  const userCount = db.prepare('SELECT COUNT(*) AS cnt FROM users').get().cnt;
-  if (userCount === 0) {
-    const insertUser = db.prepare(
-      'INSERT INTO users (id, email, full_name, role, salt, password_hash) VALUES (?, ?, ?, ?, ?, ?)'
-    );
-    const seedUsers = [
-      ['usr_admin', 'admin@ewaypilot.in', 'Aarav Menon', 'ADMIN', 'Admin@2026'],
-      ['usr_ops', 'ops@ewaypilot.in', 'Priya Nair', 'DISPATCHER', 'Dispatch@2026'],
-      ['usr_audit', 'audit@ewaypilot.in', 'Vikram Iyer', 'AUDITOR', 'Audit@2026'],
-    ];
-    for (const [id, email, fullName, role, pwd] of seedUsers) {
-      const salt = crypto.randomBytes(16).toString('hex');
-      const hash = crypto.scryptSync(pwd, salt, 64).toString('hex');
-      insertUser.run(id, email, fullName, role, salt, hash);
-    }
+  // RBAC users. Passwords come from the environment; without one the account gets a random password nobody knows.
+  // Applied on every start, so a database seeded with the old published passwords is reset.
+  const upsertUser = db.prepare(
+    `INSERT INTO users (id, email, full_name, role, salt, password_hash) VALUES (?, ?, ?, ?, ?, ?)
+     ON CONFLICT(id) DO UPDATE SET salt = excluded.salt, password_hash = excluded.password_hash`
+  );
+  const seedUsers = [
+    ['usr_admin', 'admin@ewaypilot.in', 'Aarav Menon', 'ADMIN', process.env.DEMO_ADMIN_PASSWORD],
+    ['usr_ops', 'ops@ewaypilot.in', 'Priya Nair', 'DISPATCHER', process.env.DEMO_DISPATCHER_PASSWORD],
+    ['usr_audit', 'audit@ewaypilot.in', 'Vikram Iyer', 'AUDITOR', process.env.DEMO_AUDITOR_PASSWORD],
+  ];
+  for (const [id, email, fullName, role, password] of seedUsers) {
+    const salt = crypto.randomBytes(16).toString('hex');
+    const pwd = password && password.length >= 12 ? password : crypto.randomBytes(24).toString('hex');
+    upsertUser.run(id, email, fullName, role, salt, crypto.scryptSync(pwd, salt, 64).toString('hex'));
   }
 
   const count = db.prepare('SELECT COUNT(*) AS cnt FROM eway_bills').get().cnt;

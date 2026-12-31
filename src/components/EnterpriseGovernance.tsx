@@ -52,6 +52,7 @@ export const EnterpriseGovernance: React.FC<EnterpriseGovernanceProps> = ({
   const [targetErp, setTargetErp] = useState<'SAP_S4HANA' | 'TALLY_PRIME' | 'ZOHO_BOOKS'>('SAP_S4HANA');
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const [password, setPassword] = useState('');
 
   // Real-time Server-Sent Events (SSE) subscription
   useEffect(() => {
@@ -213,17 +214,26 @@ export const EnterpriseGovernance: React.FC<EnterpriseGovernanceProps> = ({
             <p className="text-[12px] font-semibold uppercase tracking-wider text-black/55">
               Switch Role (Real scrypt Auth in SQLite)
             </p>
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Password, then pick a role"
+              aria-label="Password"
+              autoComplete="current-password"
+              className="w-full rounded-2xl border border-black/15 bg-white px-3.5 py-2.5 text-[13px] text-black"
+            />
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
               {[
-                { label: 'Admin', email: 'admin@ewaypilot.in', pass: 'Admin@2026', desc: 'Full Ops + Rules' },
-                { label: 'Dispatcher', email: 'ops@ewaypilot.in', pass: 'Dispatch@2026', desc: 'Part-B + Splits' },
-                { label: 'Auditor', email: 'audit@ewaypilot.in', pass: 'Audit@2026', desc: 'Read-Only (403)' },
+                { label: 'Admin', email: 'admin@ewaypilot.in', desc: 'Full Ops + Rules' },
+                { label: 'Dispatcher', email: 'ops@ewaypilot.in', desc: 'Part-B + Splits' },
+                { label: 'Auditor', email: 'audit@ewaypilot.in', desc: 'Read-Only (403)' },
               ].map((acct) => (
                 <button
                   key={acct.email}
                   type="button"
                   disabled={busy === 'login'}
-                  onClick={() => handleQuickLogin(acct.email, acct.pass)}
+                  onClick={() => handleQuickLogin(acct.email, password)}
                   className={`rounded-2xl border p-3.5 text-left transition cursor-pointer ${
                     currentUser?.email === acct.email
                       ? 'border-black bg-black text-white'
@@ -238,7 +248,7 @@ export const EnterpriseGovernance: React.FC<EnterpriseGovernanceProps> = ({
               ))}
             </div>
             <p className="text-[12px] text-black/55">
-              Active Session: <span className="font-mono-tabular font-bold text-black">{currentUser ? `${currentUser.fullName} (${currentUser.role})` : 'Default Dispatcher Session'}</span>
+              Active Session: <span className="font-mono-tabular font-bold text-black">{currentUser ? `${currentUser.fullName} (${currentUser.role})` : 'Read-only (not signed in)'}</span>
             </p>
           </div>
 

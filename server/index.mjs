@@ -91,7 +91,8 @@ app.get('/api/health', (_req, res) => {
 
 // 2. Issue signed dispatcher session token (keeps backend API keys strictly server-side)
 app.post('/api/auth/session', (_req, res) => {
-  const session = issueSessionToken('dispatcher');
+  // Anonymous visitors can only read; changing records needs /api/auth/login.
+  const session = issueSessionToken('AUDITOR');
   res.json({
     sessionToken: session.token,
     expiresAt: session.expiresAt,
