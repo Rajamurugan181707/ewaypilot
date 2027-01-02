@@ -42,6 +42,6 @@ export const config = Object.freeze({
  * Safe non-secret metadata for security posture UI (fingerprints only, never raw keys).
  */
 export function getKeyFingerprint(secret) {
-  const hash = crypto.createHash('sha256').update(secret).digest('hex');
-  return `sha256:${hash.slice(0, 8)}…${hash.slice(-4)}`;
+  const hash = crypto.scryptSync(String(secret), 'ewaypilot-key-fp-v1', 16).toString('hex');
+  return `scrypt:${hash.slice(0, 8)}…${hash.slice(-4)}`;
 }

@@ -1124,7 +1124,7 @@ app.post('/api/waitlist', waitlistLimiter, (req, res) => {
 // Serve built React SPA in production
 if (fs.existsSync(distDir)) {
   app.use(express.static(distDir));
-  app.get('/{*splat}', (_req, res) => {
+  app.get('/{*splat}', generalApiLimiter, (_req, res) => {
     res.sendFile(path.join(distDir, 'index.html'));
   });
 }
